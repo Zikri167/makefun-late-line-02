@@ -19,10 +19,22 @@ function saveEntry(targetDir: string): void {
   writeFileSync(join(targetDir, "entry.txt"), line + "\n", "utf8");
 }
 
-saveEntry(outDir);
+let saved = false;
 
 try {
   saveEntry("/output");
+  saved = true;
 } catch {
-  // The shared output mount is optional outside the judge sandbox.
+  // The shared output mount may be absent outside the judge sandbox.
+}
+
+try {
+  saveEntry(outDir);
+  saved = true;
+} catch {
+  // The program folder may be mounted read-only in the judge sandbox.
+}
+
+if (!saved) {
+  throw new Error("could not write entry.txt to any output folder");
 }
